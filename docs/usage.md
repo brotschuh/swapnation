@@ -9,6 +9,12 @@
 
 Packages are available from their authors, e.g. via [The Firmware Hub](https://thefirmwarehub.com/). SwapNation does not include any firmware.
 
+## Flash chip: old and new FM-1 units
+
+Newer FM-1 units use a flash chip with ID `0xB36014`, the first units `0x856014`. A firmware that only knows the older chip does not write the flash on a newer unit: saves are lost at power-off, and further updates via the normal update protocol (which SwapNation uses) often fail. The FM-1 is not bricked, but getting it back then needs a download-mode tool (e.g. M-Flasher, MvaveFM1Unbricker, FM-1 Transporter).
+
+**Only copy firmwares to the card that support your FM-1's chip.** On [The Firmware Hub](https://thefirmwarehub.com/) the filter "Saves on newer FM-1s" shows which ones do. If something went wrong, see the [FM-1 rescue page](https://thefirmwarehub.com/tools/rescue/). SwapNation does not check this yet – a check is planned.
+
 ## Connecting
 
 1. Switch the FM-1 on and plug the station's cable into it.

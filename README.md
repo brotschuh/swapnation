@@ -26,6 +26,8 @@ It can also rescue an FM-1: restore the 128 factory voices after a sampler firmw
 
 The station shows what is currently running on the FM-1 and warns before a firmware replaces a different one.
 
+> ⚠️ **Newer FM-1 units use a different flash chip.** Newer FM-1s have a flash chip with ID `0xB36014`, the first units `0x856014`. Firmwares that only know the older chip cannot save on a newer FM-1 (settings are lost at power-off), and later updates through the normal update protocol – which SwapNation uses – often fail. The unit is not bricked, but recovery then needs a download-mode tool. **Before flashing, check that the firmware supports your FM-1's chip** – The Firmware Hub marks this per package ("Saves on newer FM-1s"). Help and recovery: [FM-1 rescue page](https://thefirmwarehub.com/tools/rescue/).
+
 > **Firmware files are not included.** Get them from their authors – e.g. via [The Firmware Hub](https://thefirmwarehub.com/) – and copy them to the SD card.
 
 ## How it looks inside
