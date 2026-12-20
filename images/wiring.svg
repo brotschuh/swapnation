@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 805" font-family="Inter, Helvetica, Arial, sans-serif">
+<rect width="1180" height="805" fill="#ffffff"/>
+<text x="40" y="50" font-size="24" font-weight="700" fill="#222">SwapNation wiring</text>
+<text x="40" y="74" font-size="13" fill="#555">Raspberry Pi Pico (RP2040), powered through its own USB-C port (power bank or computer). All GND pins of the Pico are connected internally.</text>
+<rect x="40" y="90" width="530" height="200" rx="10" fill="#1565c0" fill-opacity="0.08" stroke="#1565c0" stroke-width="2"/>
+<text x="56" y="118" font-size="17" font-weight="700" fill="#1565c0">OLED 0.96" SSD1306 (I2C)</text>
+<text x="56" y="140" font-size="12" fill="#555">128 x 64, yellow/blue, I2C address 0x3C or 0x3D</text>
+<text x="56" y="170" font-size="14" fill="#222">SDA</text>
+<line x1="255" y1="165" x2="325" y2="165" stroke="#1565c0" stroke-width="2"/><path d="M325,160 l8,5 l-8,5 z" fill="#1565c0"/>
+<rect x="340" y="151" width="110" height="24" rx="5" fill="#1565c0"/>
+<text x="350" y="168" font-size="13" font-weight="700" fill="#fff">GP4</text>
+<text x="458" y="168" font-size="12" fill="#777">Pico pin 6</text>
+<text x="56" y="200" font-size="14" fill="#222">SCL</text>
+<line x1="255" y1="195" x2="325" y2="195" stroke="#1565c0" stroke-width="2"/><path d="M325,190 l8,5 l-8,5 z" fill="#1565c0"/>
+<rect x="340" y="181" width="110" height="24" rx="5" fill="#1565c0"/>
+<text x="350" y="198" font-size="13" font-weight="700" fill="#fff">GP5</text>
+<text x="458" y="198" font-size="12" fill="#777">Pico pin 7</text>
+<text x="56" y="230" font-size="14" fill="#222">VCC</text>
+<line x1="255" y1="225" x2="325" y2="225" stroke="#1565c0" stroke-width="2"/><path d="M325,220 l8,5 l-8,5 z" fill="#1565c0"/>
+<rect x="340" y="211" width="110" height="24" rx="5" fill="#1565c0"/>
+<text x="350" y="228" font-size="13" font-weight="700" fill="#fff">3V3(OUT)</text>
+<text x="458" y="228" font-size="12" fill="#777">Pico pin 36</text>
+<text x="56" y="260" font-size="14" fill="#222">GND</text>
+<line x1="255" y1="255" x2="325" y2="255" stroke="#1565c0" stroke-width="2"/><path d="M325,250 l8,5 l-8,5 z" fill="#1565c0"/>
+<rect x="340" y="241" width="110" height="24" rx="5" fill="#1565c0"/>
+<text x="350" y="258" font-size="13" font-weight="700" fill="#fff">GND</text>
+<text x="458" y="258" font-size="12" fill="#777">Pico pin 38</text>
+<rect x="40" y="315" width="530" height="200" rx="10" fill="#6a1b9a" fill-opacity="0.08" stroke="#6a1b9a" stroke-width="2"/>
+<text x="56" y="343" font-size="17" font-weight="700" fill="#6a1b9a">Tactile switches 12 x 12 mm</text>
+<text x="56" y="365" font-size="12" fill="#555">each switch between its GPIO and GND (internal pull-ups, pressed = LOW)</text>
+<text x="56" y="395" font-size="14" fill="#222">UP</text>
+<line x1="255" y1="390" x2="325" y2="390" stroke="#6a1b9a" stroke-width="2"/><path d="M325,385 l8,5 l-8,5 z" fill="#6a1b9a"/>
+<rect x="340" y="376" width="110" height="24" rx="5" fill="#6a1b9a"/>
+<text x="350" y="393" font-size="13" font-weight="700" fill="#fff">GP10</text>
+<text x="458" y="393" font-size="12" fill="#777">Pico pin 14</text>
+<text x="56" y="425" font-size="14" fill="#222">DOWN</text>
+<line x1="255" y1="420" x2="325" y2="420" stroke="#6a1b9a" stroke-width="2"/><path d="M325,415 l8,5 l-8,5 z" fill="#6a1b9a"/>
+<rect x="340" y="406" width="110" height="24" rx="5" fill="#6a1b9a"/>
+<text x="350" y="423" font-size="13" font-weight="700" fill="#fff">GP11</text>
+<text x="458" y="423" font-size="12" fill="#777">Pico pin 15</text>
+<text x="56" y="455" font-size="14" fill="#222">OK</text>
+<line x1="255" y1="450" x2="325" y2="450" stroke="#6a1b9a" stroke-width="2"/><path d="M325,445 l8,5 l-8,5 z" fill="#6a1b9a"/>
+<rect x="340" y="436" width="110" height="24" rx="5" fill="#6a1b9a"/>
+<text x="350" y="453" font-size="13" font-weight="700" fill="#fff">GP12</text>
+<text x="458" y="453" font-size="12" fill="#777">Pico pin 16</text>
+<text x="56" y="485" font-size="14" fill="#222">common leg</text>
+<line x1="255" y1="480" x2="325" y2="480" stroke="#6a1b9a" stroke-width="2"/><path d="M325,475 l8,5 l-8,5 z" fill="#6a1b9a"/>
+<rect x="340" y="466" width="110" height="24" rx="5" fill="#6a1b9a"/>
+<text x="350" y="483" font-size="13" font-weight="700" fill="#fff">GND</text>
+<text x="458" y="483" font-size="12" fill="#777">Pico pin 18</text>
+<rect x="610" y="90" width="530" height="260" rx="10" fill="#00897b" fill-opacity="0.08" stroke="#00897b" stroke-width="2"/>
+<text x="626" y="118" font-size="17" font-weight="700" fill="#00897b">SD card (SPI)</text>
+<text x="626" y="140" font-size="12" fill="#555">microSD in an SD adapter, wires soldered to the adapter contacts</text>
+<text x="626" y="170" font-size="14" fill="#222">SD pin 1  CS</text>
+<line x1="825" y1="165" x2="895" y2="165" stroke="#00897b" stroke-width="2"/><path d="M895,160 l8,5 l-8,5 z" fill="#00897b"/>
+<rect x="910" y="151" width="110" height="24" rx="5" fill="#00897b"/>
+<text x="920" y="168" font-size="13" font-weight="700" fill="#fff">GP21</text>
+<text x="1028" y="168" font-size="12" fill="#777">Pico pin 27</text>
+<text x="626" y="200" font-size="14" fill="#222">SD pin 2  DI / MOSI</text>
+<line x1="825" y1="195" x2="895" y2="195" stroke="#00897b" stroke-width="2"/><path d="M895,190 l8,5 l-8,5 z" fill="#00897b"/>
+<rect x="910" y="181" width="110" height="24" rx="5" fill="#00897b"/>
+<text x="920" y="198" font-size="13" font-weight="700" fill="#fff">GP19</text>
+<text x="1028" y="198" font-size="12" fill="#777">Pico pin 25</text>
+<text x="626" y="230" font-size="14" fill="#222">SD pin 5  SCK</text>
+<line x1="825" y1="225" x2="895" y2="225" stroke="#00897b" stroke-width="2"/><path d="M895,220 l8,5 l-8,5 z" fill="#00897b"/>
+<rect x="910" y="211" width="110" height="24" rx="5" fill="#00897b"/>
+<text x="920" y="228" font-size="13" font-weight="700" fill="#fff">GP18</text>
+<text x="1028" y="228" font-size="12" fill="#777">Pico pin 24</text>
+<text x="626" y="260" font-size="14" fill="#222">SD pin 7  DO / MISO</text>
+<line x1="825" y1="255" x2="895" y2="255" stroke="#00897b" stroke-width="2"/><path d="M895,250 l8,5 l-8,5 z" fill="#00897b"/>
+<rect x="910" y="241" width="110" height="24" rx="5" fill="#00897b"/>
+<text x="920" y="258" font-size="13" font-weight="700" fill="#fff">GP20</text>
+<text x="1028" y="258" font-size="12" fill="#777">Pico pin 26</text>
+<text x="626" y="290" font-size="14" fill="#222">SD pin 4  VCC</text>
+<line x1="825" y1="285" x2="895" y2="285" stroke="#00897b" stroke-width="2"/><path d="M895,280 l8,5 l-8,5 z" fill="#00897b"/>
+<rect x="910" y="271" width="110" height="24" rx="5" fill="#00897b"/>
+<text x="920" y="288" font-size="13" font-weight="700" fill="#fff">3V3(OUT)</text>
+<text x="1028" y="288" font-size="12" fill="#777">Pico pin 36</text>
+<text x="626" y="320" font-size="14" fill="#222">SD pin 3 + 6  GND</text>
+<line x1="825" y1="315" x2="895" y2="315" stroke="#00897b" stroke-width="2"/><path d="M895,310 l8,5 l-8,5 z" fill="#00897b"/>
+<rect x="910" y="301" width="110" height="24" rx="5" fill="#00897b"/>
+<text x="920" y="318" font-size="13" font-weight="700" fill="#fff">GND</text>
+<text x="1028" y="318" font-size="12" fill="#777">Pico pin 23</text>
+<rect x="40" y="540" width="530" height="200" rx="10" fill="#ef6c00" fill-opacity="0.08" stroke="#ef6c00" stroke-width="2"/>
+<text x="56" y="568" font-size="17" font-weight="700" fill="#ef6c00">VBUS switch board</text>
+<text x="56" y="590" font-size="12" fill="#555">BC327 + 2N3904, see vbus_switch_schematic.svg</text>
+<text x="56" y="620" font-size="14" fill="#222">VBUS in (Q1 emitter)</text>
+<line x1="255" y1="615" x2="325" y2="615" stroke="#ef6c00" stroke-width="2"/><path d="M325,610 l8,5 l-8,5 z" fill="#ef6c00"/>
+<rect x="340" y="601" width="110" height="24" rx="5" fill="#ef6c00"/>
+<text x="350" y="618" font-size="13" font-weight="700" fill="#fff">VBUS</text>
+<text x="458" y="618" font-size="12" fill="#777">Pico pin 40</text>
+<text x="56" y="650" font-size="14" fill="#222">control (R3)</text>
+<line x1="255" y1="645" x2="325" y2="645" stroke="#ef6c00" stroke-width="2"/><path d="M325,640 l8,5 l-8,5 z" fill="#ef6c00"/>
+<rect x="340" y="631" width="110" height="24" rx="5" fill="#ef6c00"/>
+<text x="350" y="648" font-size="13" font-weight="700" fill="#fff">GP14</text>
+<text x="458" y="648" font-size="12" fill="#777">Pico pin 19</text>
+<text x="56" y="680" font-size="14" fill="#222">GND (Q2 emitter, R4)</text>
+<line x1="255" y1="675" x2="325" y2="675" stroke="#ef6c00" stroke-width="2"/><path d="M325,670 l8,5 l-8,5 z" fill="#ef6c00"/>
+<rect x="340" y="661" width="110" height="24" rx="5" fill="#ef6c00"/>
+<text x="350" y="678" font-size="13" font-weight="700" fill="#fff">GND</text>
+<text x="458" y="678" font-size="12" fill="#777">Pico pin 18</text>
+<text x="56" y="710" font-size="14" fill="#222">5 V out (Q1 collector)</text>
+<line x1="255" y1="705" x2="325" y2="705" stroke="#ef6c00" stroke-width="2"/><path d="M325,700 l8,5 l-8,5 z" fill="#ef6c00"/>
+<rect x="340" y="691" width="191" height="24" rx="5" fill="#ef6c00"/>
+<text x="350" y="708" font-size="13" font-weight="700" fill="#fff">FM-1 cable red wire</text>
+<rect x="610" y="375" width="530" height="200" rx="10" fill="#c62828" fill-opacity="0.08" stroke="#c62828" stroke-width="2"/>
+<text x="626" y="403" font-size="17" font-weight="700" fill="#c62828">USB cable to the FM-1</text>
+<text x="626" y="425" font-size="12" fill="#555">any USB cable cut open; D+ / D- order is detected automatically</text>
+<text x="626" y="455" font-size="14" fill="#222">D+ (usually green)</text>
+<line x1="825" y1="450" x2="895" y2="450" stroke="#c62828" stroke-width="2"/><path d="M895,445 l8,5 l-8,5 z" fill="#c62828"/>
+<rect x="910" y="436" width="110" height="24" rx="5" fill="#c62828"/>
+<text x="920" y="453" font-size="13" font-weight="700" fill="#fff">GP16</text>
+<text x="1028" y="453" font-size="12" fill="#777">Pico pin 21</text>
+<text x="626" y="485" font-size="14" fill="#222">D- (usually white)</text>
+<line x1="825" y1="480" x2="895" y2="480" stroke="#c62828" stroke-width="2"/><path d="M895,475 l8,5 l-8,5 z" fill="#c62828"/>
+<rect x="910" y="466" width="110" height="24" rx="5" fill="#c62828"/>
+<text x="920" y="483" font-size="13" font-weight="700" fill="#fff">GP17</text>
+<text x="1028" y="483" font-size="12" fill="#777">Pico pin 22</text>
+<text x="626" y="515" font-size="14" fill="#222">GND (black)</text>
+<line x1="825" y1="510" x2="895" y2="510" stroke="#c62828" stroke-width="2"/><path d="M895,505 l8,5 l-8,5 z" fill="#c62828"/>
+<rect x="910" y="496" width="110" height="24" rx="5" fill="#c62828"/>
+<text x="920" y="513" font-size="13" font-weight="700" fill="#fff">GND</text>
+<text x="1028" y="513" font-size="12" fill="#777">Pico pin 23</text>
+<text x="626" y="545" font-size="14" fill="#222">+5 V (red)</text>
+<line x1="825" y1="540" x2="895" y2="540" stroke="#c62828" stroke-width="2"/><path d="M895,535 l8,5 l-8,5 z" fill="#c62828"/>
+<rect x="910" y="526" width="200" height="24" rx="5" fill="#c62828"/>
+<text x="920" y="543" font-size="13" font-weight="700" fill="#fff">switch board 5 V out</text>
+<text x="40" y="785" font-size="12" fill="#777">Pin numbers refer to the physical pins of a standard Pico. Pin-compatible clones (e.g. with USB-C) use the same GP numbers.</text>
+</svg>

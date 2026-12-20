@@ -1,0 +1,7 @@
+# build output
+build/
+*.npy
+print_*.stl
+__pycache__/
+*.pyc
+.DS_Store
