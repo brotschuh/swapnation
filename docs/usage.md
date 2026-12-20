@@ -13,7 +13,19 @@ Packages are available from their authors, e.g. via [The Firmware Hub](https://t
 
 Newer FM-1 units use a flash chip with ID `0xB36014`, the first units `0x856014`. A firmware that only knows the older chip does not write the flash on a newer unit: saves are lost at power-off, and further updates via the normal update protocol (which SwapNation uses) often fail. The FM-1 is not bricked, but getting it back then needs a download-mode tool (e.g. M-Flasher, MvaveFM1Unbricker, FM-1 Transporter).
 
-**Only copy firmwares to the card that support your FM-1's chip.** On [The Firmware Hub](https://thefirmwarehub.com/) the filter "Saves on newer FM-1s" shows which ones do. If something went wrong, see the [FM-1 rescue page](https://thefirmwarehub.com/tools/rescue/). SwapNation does not check this yet – a check is planned.
+**What SwapNation checks.** While checking a package, the station reads which flash IDs the firmware knows (Felucca-based firmwares keep them in their encrypted app area). The result is shown with `p <no>` in the serial monitor:
+
+| Result | Meaning | What the station does |
+|---|---|---|
+| `old + new` | knows both chips (or is an original M-VAVE firmware) | flashes normally |
+| `OLD ONLY` | knows only the old chip | confirm screen shows **! First FM-1s only**, then a second confirmation explains the risk |
+| `unknown` | no flash ID found in the package | flashes normally – check the firmware's page if unsure |
+
+Some newer firmwares report the FM-1's own flash chip when asked for their identity. If the running firmware does, the status line shows `old` or `new` after the name, and an old-chip-only firmware **cannot** be flashed onto a unit with the new chip. Most firmwares (including the original M-VAVE ones) do not report it – then the station cannot know which chip your FM-1 has.
+
+**Find out which chip your FM-1 has:** use [M-Flasher](https://thefirmwarehub.com/tools/rescue/) – put the FM-1 into download mode, the device info shows the JEDEC ID: `0x856014` = old (Puya), `0xB36014` = new (UC25HQ80). As a rule of thumb, FM-1s sold since autumn 2026 have the new chip.
+
+On [The Firmware Hub](https://thefirmwarehub.com/) the filter "Saves on newer FM-1s" shows which firmwares support the new chip. If something went wrong, see the [FM-1 rescue page](https://thefirmwarehub.com/tools/rescue/).
 
 ## Connecting
 
@@ -72,8 +84,8 @@ Connect the station to a computer, open a serial monitor at **115200 baud** with
 | Command | Function |
 |---|---|
 | `l` | list the firmware packages on the SD card |
-| `i` | ask the FM-1 which firmware is running; shows the station status |
-| `p <no>` | check package no. completely (writes nothing) |
+| `i` | ask the FM-1 which firmware is running (and its flash chip, if reported); shows the station status |
+| `p <no>` | check package no. completely, incl. supported flash chips (writes nothing) |
 | `f <no>` | prepare package no. for flashing – then `yes` to start |
 | `v` | restore the factory voices – then `yes` |
 | `b` | back up the FM-1 to `/Backups` |

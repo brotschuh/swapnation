@@ -16,6 +16,7 @@ It can also rescue an FM-1: restore the 128 factory voices after a sampler firmw
 |---|---|
 | Flash any `.fwsc` package from the SD card (stock M-VAVE update protocol) | ✅ tested on hardware |
 | Check a package completely before flashing (CRC, header, file list) | ✅ tested on hardware |
+| Flash chip check: reads which FM-1 flash chips a package supports and warns before flashing a firmware that only knows the old chip | ✅ tested on hardware |
 | Restore the 128 factory voices (from the original V15 package), flashing V15 first if needed | 🧪 beta – same sequence as FM1 Workbench (hardware-tested there) |
 | Back up / restore FM-1 data for Felucca-family firmwares (Felucca, SLOOP, …) – SLOOP-editor-compatible JSON | 🧪 beta, simulator-tested |
 | Back up / restore for FM1-Open firmwares (Ouroloops, fm1-sampler, …) | 🧪 beta, simulator-tested |
@@ -26,7 +27,7 @@ It can also rescue an FM-1: restore the 128 factory voices after a sampler firmw
 
 The station shows what is currently running on the FM-1 and warns before a firmware replaces a different one.
 
-> ⚠️ **Newer FM-1 units use a different flash chip.** Newer FM-1s have a flash chip with ID `0xB36014`, the first units `0x856014`. Firmwares that only know the older chip cannot save on a newer FM-1 (settings are lost at power-off), and later updates through the normal update protocol – which SwapNation uses – often fail. The unit is not bricked, but recovery then needs a download-mode tool. **Before flashing, check that the firmware supports your FM-1's chip** – The Firmware Hub marks this per package ("Saves on newer FM-1s"). Help and recovery: [FM-1 rescue page](https://thefirmwarehub.com/tools/rescue/).
+> ⚠️ **Newer FM-1 units use a different flash chip.** Newer FM-1s have a flash chip with ID `0xB36014`, the first units `0x856014`. Firmwares that only know the older chip cannot save on a newer FM-1 (settings are lost at power-off), and later updates through the normal update protocol – which SwapNation uses – often fail. The unit is not bricked, but recovery then needs a download-mode tool. SwapNation reads from each package which chips it supports and warns before flashing an old-chip-only firmware (see [usage](docs/usage.md#flash-chip-old-and-new-fm-1-units)). Help and recovery: [FM-1 rescue page](https://thefirmwarehub.com/tools/rescue/).
 
 > **Firmware files are not included.** Get them from their authors – e.g. via [The Firmware Hub](https://thefirmwarehub.com/) – and copy them to the SD card.
 

@@ -194,7 +194,16 @@ static bool rxPop(Rx *out, uint32_t waitMs) {
   return true;
 }
 
+// Flash chips of the FM-1: first units Puya P25Q80 (JEDEC 0x856014), units sold since autumn 2026
+// UCUN UC25HQ80 (0xB36014). A firmware that only knows the old ID cannot save on a newer unit, and
+// updates through the normal update protocol often fail afterwards.
+#define FLASH_OLD 0x856014UL
+#define FLASH_NEW 0xB36014UL
+static uint32_t devFlash = 0;        // flash ID reported by the running firmware (0 = not reported)
+static uint8_t identRaw[27];         // last raw identity reply (for 'i')
+
 // Ask for the identity (command 17). Returns "" if there is no answer.
+// Some newer firmwares report the flash chip's JEDEC ID in bytes 24..26 of the 27-byte reply.
 static bool askIdentity(char *name, uint32_t waitMs) {
   name[0] = 0;
   if (midiIdx < 0) return false;
@@ -206,6 +215,9 @@ static bool askIdentity(char *name, uint32_t waitMs) {
     while (millis() - t0 < waitMs) {
       if (!rxPop(&p, 50)) continue;
       if (p.cmd == 17 && p.len == 27) {
+        memcpy(identRaw, p.d, 27);
+        uint32_t j = ((uint32_t)p.d[24] << 16) | ((uint32_t)p.d[25] << 8) | p.d[26];
+        devFlash = (j == FLASH_OLD || j == FLASH_NEW) ? j : 0;
         int k = 0;
         for (; k < 27 && p.d[k] >= 0x20 && p.d[k] <= 0x7E; k++) name[k] = (char)p.d[k];
         name[k] = 0;
@@ -239,6 +251,7 @@ bool sdReady = false;
 
 static File pkgFile;
 static uint32_t pkgImageLen = 0;
+static uint8_t pkgChips = 0;          // flash IDs found in the package's app area: bit0 = old, bit1 = new
 
 bool sdBegin() {
   if (sdReady) return true;
@@ -322,6 +335,27 @@ static bool pkgProduct(int idx, char *product) {
   return true;
 }
 
+// The app area of the flash image (from 0x4000) is encrypted in 32-byte blocks with the chip key 0x980F
+// XOR (address - 0x4000) / 4. Firmwares based on Felucca keep the accepted flash IDs there as 32-bit
+// constants. Looks for 0x856014 and 0xB36014 (little endian) while the package is being checked.
+static void scanChips(const uint8_t *b, uint32_t pos, uint32_t n, uint32_t &win) {
+  for (uint32_t i = 0; i < n; i++) {
+    uint32_t a = pos + i;
+    if (a < 0x4000) continue;
+    uint32_t rel = a - 0x4000;
+    static uint16_t k;
+    if ((rel & 31) == 0 || i == 0) {      // keystream for this block, advanced to the byte position
+      k = (uint16_t)(0x980F ^ ((rel & ~31UL) >> 2));
+      for (uint32_t s = 0; s < (rel & 31); s++) k = (uint16_t)((k << 1) ^ ((k & 0x8000) ? 0x1021 : 0));
+    }
+    uint8_t v = b[i] ^ (k & 255);
+    k = (uint16_t)((k << 1) ^ ((k & 0x8000) ? 0x1021 : 0));
+    win = (win >> 8) | ((uint32_t)v << 24);
+    if (win == FLASH_OLD) pkgChips |= 1;
+    if (win == FLASH_NEW) pkgChips |= 2;
+  }
+}
+
 // Open a package and check it completely. product = identity the FM-1 should report afterwards.
 static bool openPackage(int idx, char *product, bool verbose) {
   if (pkgFile) pkgFile.close();
@@ -360,6 +394,7 @@ static bool openPackage(int idx, char *product, bool verbose) {
   if (crc16(0, list, count * 80) != le16(hdr + 2)) { Serial.println("ERROR: file list damaged."); return false; }
 
   bool haveFlash = false, haveLoader = false;
+  pkgChips = 0;
   static uint8_t buf[1024];
   for (int i = 0; i < count; i++) {
     uint8_t *e = list + i * 80;
@@ -370,10 +405,12 @@ static bool openPackage(int idx, char *product, bool verbose) {
     if (off > pkgImageLen || sz > pkgImageLen - off) { Serial.printf("ERROR: %s extends past the end of the package.\n", name); return false; }
     if (!enc) {
       uint16_t c = 0;
+      uint32_t win = 0;                 // last 4 decrypted bytes (constants may cross block borders)
       for (uint32_t p = 0; p < sz; p += sizeof(buf)) {
         uint32_t n = min((uint32_t)sizeof(buf), sz - p);
         if (!readImage(off + p, buf, n)) { Serial.println("ERROR: read error."); return false; }
         c = crc16(c, buf, n);
+        if (type == 0) scanChips(buf, p, n, win);
         feedDog();
       }
       if (c != crc) { Serial.printf("ERROR: %s damaged (checksum). Download the file again.\n", name); return false; }
@@ -454,6 +491,14 @@ static bool inVoices = false;   // doFlash runs as part of "Restore voices"
 static bool isStockFamily(const char *id) {   // Firmwares that use the original voices
   return !strcmp(id, "FM-1_015") || !strcmp(id, "FM-1_016") || !strcmp(id, "FM-1_102");
 }
+
+// Flash chip check for a package (after openPackage): 2 = knows the new chip (or original M-VAVE firmware),
+// 1 = knows ONLY the old chip, 0 = unknown (no flash ID found in the package)
+static int chipSupport(const char *product) {
+  if (isStockFamily(product) || (pkgChips & 2)) return 2;
+  return (pkgChips & 1) ? 1 : 0;
+}
+static const char *chipText(int c) { return c == 2 ? "old + new" : c == 1 ? "OLD ONLY" : "unknown"; }
 
 // Read 512 decrypted voice bytes from position pos (pkgFile = V15 package)
 static bool readVoices(uint32_t pos, uint8_t *buf) {
@@ -766,6 +811,7 @@ static int btnEvent() {
 static const char *menuFix[MENU_FIX] = { "* BACKUP FM-1 *", "* RESTORE BACKUP *", "* RESTORE VOICES *" };
 enum { CONF_FLASH, CONF_VOICES, CONF_BACKUP, CONF_RESTORE };
 static int confKind = CONF_FLASH, uiBk = 0, uiBkTop = 0;
+static int confStage = 0;    // 1 = second confirmation for an old-chip-only firmware
 
 static void drawHeader(const char *title) {
   char line[22];
@@ -775,7 +821,11 @@ static void drawHeader(const char *title) {
     else snprintf(line, sizeof(line), "no FM-1 D+%d %d%d%s", usbDp, PAD_IN(16), PAD_IN(17), usbSwapped ? " S" : "");
     oledText(1, 0, line);
   }
-  else { snprintf(line, sizeof(line), "FM-1: %s", devIdent[0] ? devIdent : "..."); oledText(1, 0, line); }
+  else {
+    if (devFlash) snprintf(line, sizeof(line), "FM-1:%.11s %s", devIdent[0] ? devIdent : "...", devFlash == FLASH_NEW ? "new" : "old");
+    else snprintf(line, sizeof(line), "FM-1: %s", devIdent[0] ? devIdent : "...");
+    oledText(1, 0, line);
+  }
 }
 
 static void drawMenu() {
@@ -854,6 +904,26 @@ static void drawConfirm() {
     snprintf(name, sizeof(name), "%.*s", min(l, 21), bkList[uiBk - 1]); oledText(3, 0, name);
     oledText(4, 0, line);
     oledText(5, 0, "Stop playback first.");
+  } else if (chipSupport(confProduct) == 1 && devFlash == FLASH_NEW) {
+    oledCenter(0, "!! NOT POSSIBLE !!");
+    oledText(2, 0, "This firmware only");
+    oledText(3, 0, "knows the OLD flash");
+    oledText(4, 0, "chip. This FM-1 has");
+    oledText(5, 0, "the new one.");
+    oledCenter(7, "Any key = back");
+    oledShow();
+    return;
+  } else if (confStage == 1) {
+    oledCenter(0, "!! OLD CHIP ONLY !!");
+    oledText(1, 0, "Only for the first");
+    oledText(2, 0, "FM-1s (Puya flash).");
+    oledText(3, 0, "Newer FM-1: no saves,");
+    oledText(4, 0, "updates may fail.");
+    oledText(5, 0, "Unsure? See docs.");
+    oledText(6, 0, "OK   = flash anyway");
+    oledText(7, 0, "^/v  = back");
+    oledShow();
+    return;
   } else {
     oledCenter(0, "Flash this");
     oledCenter(1, "firmware?");
@@ -864,6 +934,7 @@ static void drawConfirm() {
       if (!strcmp(confProduct, "FM-1_015")) oledText(5, 0, "+ restores voices");
       else if (isStockFamily(confProduct)) oledText(5, 0, "Silent?Restore voices");
     }
+    if (chipSupport(confProduct) == 1 && devFlash != FLASH_OLD) { oledClearRow(5); oledText(5, 0, "! First FM-1s only", true); }
   }
   oledText(6, 0, confKind == CONF_FLASH ? "OK   = flash" : "OK   = start");
   oledText(7, 0, "^/v  = back");
@@ -942,14 +1013,18 @@ static void uiTick() {
     if (!askIdentity(devIdent, 1500)) devIdent[0] = 0;
     dirty = true;
   }
-  if (midiIdx < 0 && devIdent[0]) { devIdent[0] = 0; dirty = true; }
+  if (midiIdx < 0 && devIdent[0]) { devIdent[0] = 0; devFlash = 0; dirty = true; }
 
   int ev = btnEvent();
   if (ev) {
     dirty = true;
     if (uiState == UI_RESULT) { uiState = UI_MENU; identMount = 0xFFFFFFFF; }
     else if (uiState == UI_CONFIRM) {
-      if (ev == 3) {
+      bool chipBlock = confKind == CONF_FLASH && chipSupport(confProduct) == 1 && devFlash == FLASH_NEW;
+      bool needSecond = confKind == CONF_FLASH && chipSupport(confProduct) == 1 && devFlash != FLASH_OLD && confStage == 0;
+      if (chipBlock) { uiState = UI_MENU; }
+      else if (ev == 3 && needSecond) { confStage = 1; }
+      else if (ev == 3) {
         jobBusy = true;
         if (confKind == CONF_BACKUP) doBackup();
         else if (confKind == CONF_RESTORE) doRestore(uiBk - 1);
@@ -970,22 +1045,22 @@ static void uiTick() {
       if (ev == 2) uiBk = (uiBk + 1) % items;
       if (ev == 3) {
         if (uiBk == 0) uiState = UI_MENU;
-        else if (needFm1()) { confKind = CONF_RESTORE; uiState = UI_CONFIRM; }
+        else if (needFm1()) { confKind = CONF_RESTORE; uiState = UI_CONFIRM; confStage = 0; }
       }
     } else {   // menu
       int items = MENU_FIX + pkgCount;
       if (ev == 1) uiSel = (uiSel + items - 1) % items;
       if (ev == 2) uiSel = (uiSel + 1) % items;
-      if (ev == 3 && uiSel == 0) { if (needFm1()) { confKind = CONF_BACKUP; uiState = UI_CONFIRM; } }
+      if (ev == 3 && uiSel == 0) { if (needFm1()) { confKind = CONF_BACKUP; uiState = UI_CONFIRM; confStage = 0; } }
       else if (ev == 3 && uiSel == 1) { message("Reading SD card ..."); scanBackups(); uiBk = bkCount ? 1 : 0; uiBkTop = 0; uiState = UI_BKLIST; }
-      else if (ev == 3 && uiSel == 2) { if (needFm1()) { confKind = CONF_VOICES; uiState = UI_CONFIRM; } }
+      else if (ev == 3 && uiSel == 2) { if (needFm1()) { confKind = CONF_VOICES; uiState = UI_CONFIRM; confStage = 0; } }
       else if (ev == 3) {
         message("Checking package ...");
         confKind = CONF_FLASH;
         if (!openPackage(uiSel - MENU_FIX, confProduct, false)) {
           setResult(false, "Package damaged or", "not an FM-1 package.", "Download it again.");
           uiState = UI_RESULT;
-        } else if (needFm1()) uiState = UI_CONFIRM;
+        } else if (needFm1()) { uiState = UI_CONFIRM; confStage = 0; }
         if (pkgFile) pkgFile.close();
       }
     }
@@ -1094,8 +1169,14 @@ void loop1() {
       Serial.printf("Station: last start = %s; D+ on GP%d%s; FM-1 power %s\n", resetInfo, usbDp,
                     usbSwapped ? " (swapped)" : "", digitalRead(PIN_VBUS) ? "on" : "off");
       if (midiIdx < 0) Serial.printf("No FM-1 connected. USB lines GP16/GP17: pad %d%d (gpio_get %d%d)\n", PAD_IN(16), PAD_IN(17), gpio_get(16), gpio_get(17));
-      else if (askIdentity(now, 1500)) Serial.printf("FM-1 reports: %s%s\n", now,
-                 strncasecmp(now, "ota-", 4) == 0 ? "  (update mode!)" : "");
+      else if (askIdentity(now, 1500)) {
+        Serial.printf("FM-1 reports: %s%s\n", now, strncasecmp(now, "ota-", 4) == 0 ? "  (update mode!)" : "");
+        Serial.print("Identity reply:");
+        for (int k = 0; k < 27; k++) Serial.printf(" %02X", identRaw[k]);
+        Serial.println();
+        if (devFlash) Serial.printf("Flash chip: 0x%06lX (%s)\n", (unsigned long)devFlash, devFlash == FLASH_NEW ? "new UC25HQ80" : "old Puya P25Q80");
+        else Serial.println("Flash chip: not reported by this firmware");
+      }
       else Serial.println("FM-1 not responding.");
       break;
 
@@ -1106,9 +1187,17 @@ void loop1() {
       Serial.printf("Checking %s ...\n", pkgPath[arg]);
       if (!openPackage(arg, product, true)) break;
       Serial.printf("Package ok. ID after flashing: %s\n", product);
+      { int cs = chipSupport(product);
+        Serial.printf("Flash chips supported: %s\n", chipText(cs));
+        if (cs == 1) Serial.println("!! This firmware only knows the OLD flash chip (0x856014). On FM-1s with the newer chip (0xB36014) it cannot save, and later updates often fail.");
+        if (job == JOB_PREPARE) {
+          if (midiIdx < 0 || !askIdentity(now, 1500)) { Serial.println("But: no FM-1 responding."); break; }
+          Serial.printf("FM-1 currently runs: %s\n", now);
+          if (devFlash) Serial.printf("FM-1 reports flash chip 0x%06lX (%s)\n", (unsigned long)devFlash, devFlash == FLASH_NEW ? "new" : "old");
+          if (cs == 1 && devFlash == FLASH_NEW) { Serial.println("NOT flashing: this firmware does not support the flash chip of this FM-1."); break; }
+          if (cs == 1 && !devFlash) Serial.println("!! The FM-1 does not report its flash chip. Only continue if it has the OLD chip (check with M-Flasher).");
+        } }
       if (job == JOB_PREPARE) {
-        if (midiIdx < 0 || !askIdentity(now, 1500)) { Serial.println("But: no FM-1 responding."); break; }
-        Serial.printf("FM-1 currently runs: %s\n", now);
         Serial.println(">>> Type \"yes\" to flash. Anything else cancels. <<<");
         preparedIdx = arg;
       }

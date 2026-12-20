@@ -20,6 +20,14 @@ The FM-1 asks for data (command `0x30`, frames `F0 00 59 …`, 7-bit packed). Th
 
 A `.fwsc` package is a JieLi firmware image with a 20-block marker structure (one marker byte at the end of each of the first 20 blocks of 48 bytes). Together, the marker bytes form the identity, e.g. `FM-1_015`. Before flashing, SwapNation reads the complete package and checks the header (JieLi obfuscation, 64 bytes), the file list and the CRC-16 of every entry. A damaged download is rejected before the FM-1 is touched.
 
+### Flash chip check
+
+FM-1s sold since autumn 2026 use a UC25HQ80 flash (JEDEC ID `0xB36014`) instead of the Puya P25Q80 (`0x856014`). Firmwares that only accept the Puya ID keep saves in RAM and their update loader refuses to install on the newer units.
+
+The flash image's app area (from flash address `0x4000`) is encrypted in 32-byte blocks with the chip key `0x980F` XOR (address − `0x4000`) / 4, using the same CRC-16 keystream as the rest of the package. Felucca-based firmwares store the accepted JEDEC IDs there as 32-bit constants. During the package check the station decrypts the app area on the fly and looks for `0x00856014` and `0x00B36014`. Original M-VAVE packages (`FM-1_015`, `FM-1_016`, `FM-1_102`) are treated as supporting both chips.
+
+Some firmwares append the JEDEC ID they read at boot to the 27-byte identity reply (command 17, bytes 24–26). If present, the station compares it with the package and refuses a firmware that does not support the unit's chip.
+
 ## Restoring the factory voices
 
 The original firmware reads its 128 voices from a separate flash area. Sampler/open firmwares (e.g. Ouroloops) use that area for their own data. After switching back, V15/V16 and Baud Girl stay silent.
