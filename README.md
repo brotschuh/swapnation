@@ -21,6 +21,7 @@ It can also rescue an FM-1: restore the 128 factory voices after a sampler firmw
 | Back up / restore FM-1 data for Felucca-family firmwares (Felucca, SLOOP, …) – SLOOP-editor-compatible JSON | 🧪 beta, simulator-tested |
 | Back up / restore for FM1-Open firmwares (Ouroloops, fm1-sampler, …) | 🧪 beta, simulator-tested |
 | Switches the FM-1's USB power (VBUS) itself → recovers an FM-1 that hangs on USB, works from a power bank | ✅ tested on hardware |
+| Writes only to an FM-1: other M-VAVE devices with the same chip (e.g. SMK-37) are refused | ✅ |
 | Detects swapped D+/D- wiring automatically | ✅ |
 | Serial-monitor interface for all functions (115200 baud) | ✅ |
 | 3D-printable case in three parts, no screws | ✅ |

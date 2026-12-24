@@ -228,6 +228,26 @@ static bool askIdentity(char *name, uint32_t waitMs) {
   return false;
 }
 
+// Safety: only an FM-1 (or its update loader) may be written to. Other M-VAVE devices such as the
+// SMK-37 use the same chip and update protocol and would accept the update command.
+static bool isFm1Ident(const char *id) {
+  return !strncmp(id, "FM-1_", 5) || !strncasecmp(id, "ota-FM-1_", 9);
+}
+// Asks the device for its identity; false (with a result screen) if there is no answer or it is not an FM-1.
+static bool fm1Guard(char *now) {
+  if (!askIdentity(now, 1500)) {
+    Serial.println("ERROR: FM-1 not responding. Is it switched on and connected?");
+    setResult(false, "FM-1 not responding.", "Is it switched on", "and connected?");
+    return false;
+  }
+  if (!isFm1Ident(now)) {
+    Serial.printf("STOP: the connected device reports \"%s\" - not an FM-1. Nothing written.\n", now);
+    setResult(false, "Not an FM-1!", now, "Nothing written.");
+    return false;
+  }
+  return true;
+}
+
 static void waitMs(uint32_t ms) { uint32_t t0 = millis(); while (millis() - t0 < ms) pump(); }
 
 // Wait until an FM-1 with a matching identity (loader or not) answers
@@ -594,10 +614,7 @@ static bool doVoices() {
     return false;
   }
   if (pkgFile) pkgFile.close();
-  if (!askIdentity(now, 1500)) {
-    setResult(false, "FM-1 not responding.", "Is it switched on", "and connected?");
-    return false;
-  }
+  if (!fm1Guard(now)) return false;
   Serial.printf("FM-1 reports: %s\n", now);
   if (strcmp(now, "FM-1_015")) {
     Serial.println("FM-1 is not on Original V15: flashing V15 first.");
@@ -630,11 +647,7 @@ static bool doFlash(int idx) {
   }
   Serial.printf("Package ok, ID %s, %lu bytes\n", product, (unsigned long)pkgImageLen);
 
-  if (!askIdentity(now, 1500)) {
-    Serial.println("ERROR: FM-1 not responding. Is it switched on and connected?");
-    setResult(false, "FM-1 not responding.", "Is it switched on", "and connected?");
-    return false;
-  }
+  if (!fm1Guard(now)) return false;
   bool inLoader = strncasecmp(now, "ota-", 4) == 0;
   Serial.printf("FM-1 reports: %s%s\n", now, inLoader ? "  (already in update mode)" : "");
   bool fromForeign = !inLoader && !isStockFamily(now);
@@ -956,6 +969,11 @@ static void message(const char *a, const char *b = "") {
 }
 
 static bool needFm1() {
+  if (midiIdx >= 0 && devIdent[0] && !isFm1Ident(devIdent)) {
+    setResult(false, "Not an FM-1!", devIdent, "SwapNation is for FM-1.");
+    uiState = UI_RESULT;
+    return false;
+  }
   if (midiIdx >= 0) return true;
   if (usbStuck) setResult(false, "FM-1 not responding.", "Unplug the FM-1", "cable and plug it in.");
   else setResult(false, "No FM-1 connected.", "Switch it on and", "plug it in.");
@@ -1192,6 +1210,7 @@ void loop1() {
         if (cs == 1) Serial.println("!! This firmware only knows the OLD flash chip (0x856014). On FM-1s with the newer chip (0xB36014) it cannot save, and later updates often fail.");
         if (job == JOB_PREPARE) {
           if (midiIdx < 0 || !askIdentity(now, 1500)) { Serial.println("But: no FM-1 responding."); break; }
+          if (!isFm1Ident(now)) { Serial.printf("STOP: the connected device reports \"%s\" - not an FM-1.\n", now); break; }
           Serial.printf("FM-1 currently runs: %s\n", now);
           if (devFlash) Serial.printf("FM-1 reports flash chip 0x%06lX (%s)\n", (unsigned long)devFlash, devFlash == FLASH_NEW ? "new" : "old");
           if (cs == 1 && devFlash == FLASH_NEW) { Serial.println("NOT flashing: this firmware does not support the flash chip of this FM-1."); break; }

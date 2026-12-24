@@ -537,6 +537,7 @@ static bool doRestore(int idx) {
   }
   Serial.printf("File ok: %s, firmware %s, %d objects\n", bkFormat, bkFirmware, bkObjCount);
   uiFlash("Asking FM-1 ...", "", -1);
+  { char id[32]; if (!fm1Guard(id)) { f.close(); return false; } }
   if (!bkDetect() || bkFamily != fam) {
     f.close();
     setResult(false, "FM-1 runs another", "firmware. Backup is", "from:");

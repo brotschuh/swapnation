@@ -34,6 +34,8 @@ On [The Firmware Hub](https://thefirmwarehub.com/) the filter "Saves on newer FM
 
 The order does not matter. The station switches the FM-1's USB power on only after it has started, so the FM-1 always enumerates cleanly, even from a power bank.
 
+**FM-1 only.** SwapNation writes only to a device that identifies itself as an FM-1 (`FM-1_…`) or as its update loader (`ota-FM-1_…`). Other M-VAVE devices such as the SMK-37 use the same chip and update protocol – the station shows `Not an FM-1!` and writes nothing. Reading a backup is still possible.
+
 ## The display
 
 ```
@@ -105,6 +107,7 @@ Anything other than `yes` after a prepared command cancels it.
 | `no FM-1 D+16 10` | FM-1 visible on D+ but not enumerating | the station power-cycles it up to two times automatically |
 | `no FM-1 D+16 01` | FM-1 visible on the other line (D+/D- swapped) | the station restarts once with the lines swapped |
 | `Replug FM-1 cable!` | FM-1 still not responding after the automatic power cycles | unplug and replug the cable, or type `u` in the serial monitor |
+| `Not an FM-1!` | another device (e.g. SMK-37) is connected | SwapNation only works with the FM-1, nothing was written |
 | `restarted after hang` | the watchdog restarted the station | usually harmless. If it keeps happening, check the USB wiring |
 | `Package damaged or not an FM-1 package.` | the package failed the check | download it again |
 | FM-1 silent after flashing a stock firmware | the factory voices were overwritten by a sampler firmware | use **RESTORE VOICES** |
