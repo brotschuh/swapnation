@@ -10,6 +10,8 @@ It can also rescue an FM-1: restore the 128 factory voices after a sampler firmw
   <img src="images/photo_station_with_fm1.jpg" width="760" alt="SwapNation next to an M-VAVE FM-1">
 </p>
 
+<p align="center">▶️ <b><a href="https://youtube.com/shorts/MATKgnu4P5U">Watch the SwapNation intro video on YouTube</a></b></p>
+
 ## Features
 
 | Feature | Status |
